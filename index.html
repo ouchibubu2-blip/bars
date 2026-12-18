@@ -40,6 +40,13 @@ label{display:block;font-weight:800;margin:16px 0 7px}.hint{font-size:12px;color
 .success{border-color:#1f6b4a;background:#0e241b;color:#a9edcb}
 .listitem{display:flex;justify-content:space-between;gap:12px;align-items:start}
 .cautions{margin:12px 0 4px;padding-left:20px;line-height:1.75;color:#e8e4dc}.cautions li{margin:6px 0}.cautions b{color:var(--yellow)}
+.candidate{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:var(--panel2)}
+.songline{border:1px solid transparent;border-radius:14px;padding:13px 14px;margin:8px 0;background:var(--panel);font-size:19px;line-height:1.7;font-weight:700;cursor:pointer}
+.songline:hover{border-color:var(--line)}.songline.selected{border-color:var(--yellow);background:#211d0d;box-shadow:0 0 0 1px var(--yellow) inset}
+.songline .lineno{display:block;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em;margin-bottom:4px}
+.songline .annotation{font-size:15px;font-weight:400;cursor:default}
+.selected-box{border:1px solid #665713;background:#211d0d;border-radius:14px;padding:13px;line-height:1.65;color:#f3df9a;margin-top:12px}
+.backbtn{margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:#111;font-weight:900;padding:12px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{max-width:760px;margin:auto;padding:0 16px 36px;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:560px){h1{font-size:29px}.grid{grid-template-columns:1fr 1fr 1fr}.stat{padding:11px}.stat strong{font-size:20px}.layer{grid-template-columns:64px 1fr}}
@@ -70,7 +77,7 @@ footer{max-width:760px;margin:auto;padding:0 16px 36px;color:var(--muted);font-s
   <div class="hero">
     <div class="eyebrow">CONTRIBUTOR STUDIO</div>
     <h1>知識を持ち寄る側の画面</h1>
-    <p class="lead">編集権は、概要と注意事項を確認すればすぐ取得できます。取得したあとに、注釈の各項目を書く手順です。入力内容はこの端末のブラウザ内にだけ保存されます。</p>
+    <p class="lead">編集権は、概要と注意事項を確認すればすぐ取得できます。取得後はプロフィールを書き、編集したい曲を探して、曲ページで編集したい部分を選んで解説を入れる手順です。入力内容はこの端末のブラウザ内にだけ保存されます。</p>
   </div>
 
   <div class="grid" id="editor-stats" style="display:none">
@@ -93,25 +100,24 @@ footer{max-width:760px;margin:auto;padding:0 16px 36px;color:var(--muted);font-s
     <div class="actions"><button class="btn primary" onclick="applyEditor()">注意事項を確認して編集権を取得する</button></div>
   </div>
 
-  <div id="editor-box" class="card" style="display:none">
+  <div id="editor-home" style="display:none">
     <div class="notice success">編集権が有効です。引用は短く、出典は必須です。 <button class="btn" style="padding:6px 10px;margin-left:6px" onclick="reviewCautions()">注意事項を見直す</button></div>
-    <h2>注釈を作る</h2>
-    <label for="f-artist">アーティスト</label><input id="f-artist" placeholder="アーティスト名">
-    <label for="f-song">曲名</label><input id="f-song" placeholder="曲名">
-    <label for="f-quote">短い引用</label><textarea id="f-quote" rows="2" maxlength="80" placeholder="引用は最大80文字まで"></textarea>
-    <div class="hint"><span id="quote-count">0</span>/80文字。全文を再構成できる量の引用は投稿できません。</div>
-    <label for="f-phrase">注釈するフレーズ</label><input id="f-phrase" placeholder="引用の中で解説する言葉">
-    <label for="f-context">1. 文脈上の意味</label><textarea id="f-context" rows="3" placeholder="この曲・この行ではどういう意味か"></textarea>
-    <label for="f-literal">2. 本来の意味・言葉遊び</label><textarea id="f-literal" rows="3" placeholder="語源、ダブルミーニング、韻の仕掛けなど"></textarea>
-    <label for="f-background">3. 背景・元ネタ</label><textarea id="f-background" rows="3" placeholder="誰への言及か、元ネタ、時代背景など"></textarea>
-    <label for="f-source">出典URL</label><input id="f-source" placeholder="https://...">
-    <div class="actions">
-      <button class="btn" onclick="saveDraft()">下書き保存</button>
-      <button class="btn primary" onclick="publishAnnotation()">審査へ出して公開を試す</button>
-    </div>
-  </div>
 
-  <div id="editor-after" style="display:none">
+    <div class="card">
+      <h2 style="margin-top:0">投稿者プロフィール</h2>
+      <label for="p-name">表示名</label><input id="p-name" placeholder="例：言葉遊び研究家">
+      <label for="p-specialty">得意分野</label><input id="p-specialty" placeholder="例：90年代日本語ラップ、サンプリング元ネタ">
+      <div class="actions"><button class="btn primary" onclick="saveProfile()">プロフィールを保存</button></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">編集したい曲を探す</h2>
+      <p class="small">曲名・アーティスト名で検索して、編集したい曲を選んでください。曲ページで、編集したい行やフレーズを選んで解説を入れられます。</p>
+      <div class="search"><input id="song-search" placeholder="曲名・アーティストで検索" oninput="renderCandidates()"></div>
+      <div id="candidates"></div>
+    </div>
+
+  <div id="editor-after">
   <h2>あなたの注釈</h2>
   <div id="my-annotations"></div>
 
@@ -123,6 +129,29 @@ footer{max-width:760px;margin:auto;padding:0 16px 36px;color:var(--muted);font-s
     <p><strong id="sim-result"></strong></p>
   </div>
   </div>
+  </div>
+
+  <div id="song-page" style="display:none">
+    <button class="btn backbtn" onclick="closeSong()">← 編集したい曲を探すに戻る</button>
+    <div id="song-page-head"></div>
+    <p class="small">黄色いフレーズを押すと真下に三段解説が開きます。解説を入れたい行をタップして選択してください。</p>
+    <div id="song-lines"></div>
+
+    <div class="card">
+      <h2 style="margin-top:0">選択した部分に解説を入れる</h2>
+      <div class="selected-box" id="selected-box">まだ部分が選ばれていません。上の歌詞から、編集したい行をタップしてください。</div>
+      <label for="f-phrase">注釈するフレーズ</label><input id="f-phrase" placeholder="選択した行の中で解説する言葉">
+      <div class="hint">引用は選択した1行だけです。全文を再構成できる量の引用は投稿できません。</div>
+      <label for="f-context">1. 文脈上の意味</label><textarea id="f-context" rows="3" placeholder="この曲・この行ではどういう意味か"></textarea>
+      <label for="f-literal">2. 本来の意味・言葉遊び</label><textarea id="f-literal" rows="3" placeholder="語源、ダブルミーニング、韻の仕掛けなど"></textarea>
+      <label for="f-background">3. 背景・元ネタ</label><textarea id="f-background" rows="3" placeholder="誰への言及か、元ネタ、時代背景など。推測は推測と明記"></textarea>
+      <label for="f-source">出典URL（必須）</label><input id="f-source" placeholder="https://...">
+      <div class="actions">
+        <button class="btn" onclick="saveDraft()">下書き保存</button>
+        <button class="btn primary" onclick="publishAnnotation()">審査へ出して公開を試す</button>
+      </div>
+    </div>
+  </div>
 </section>
 </main>
 <footer>初期表示の曲・引用・注釈は架空のデモサンプルです。実在の歌詞は掲載していません。このURLはCloudflare Accessで許可された人だけが開けます。</footer>
@@ -130,13 +159,16 @@ footer{max-width:760px;margin:auto;padding:0 16px 36px;color:var(--muted);font-s
 
 <script>
 const demoSongs=[
- {id:'demo1',artist:'架空MC A',song:'Midnight Circuit',tag:'スラング',quote:'夜の街で稼ぐ <button class="phrase" onclick="toggleAnnotation(\'a1\')">紙を束ねる</button>、夢はまだ途中',annotations:[{id:'a1',phrase:'紙を束ねる',context:'ここではお金を稼いで貯めること。成功へ向かう途中の現在地を表しています。',literal:'「紙」は紙幣の比喩。「束ねる」は一枚ずつ集める地道さも含みます。',background:'架空のデモ注釈です。実際の投稿では、インタビューや公式資料などの出典を添えます。',saves:128,ratings:42}]},
- {id:'demo2',artist:'架空MC B',song:'Concrete Poetry',tag:'言葉遊び',quote:'<button class="phrase" onclick="toggleAnnotation(\'a2\')">韻で殴る</button> だけじゃ終わらない、街の記憶を刻む',annotations:[{id:'a2',phrase:'韻で殴る',context:'ライムの巧さで相手や聴き手を圧倒すること。暴力そのものではありません。',literal:'言葉を武器に見立てる比喩で、後半の「刻む」と響き合います。',background:'架空のデモ注釈です。ビーフ相手を特定する場合は、推測と事実を分けて書く設計にします。',saves:86,ratings:31}]},
- {id:'demo3',artist:'架空MC C',song:'Sampled Heart',tag:'元ネタ',quote:'古いレコードの <button class="phrase" onclick="toggleAnnotation(\'a3\')">傷までサンプリング</button> して未来へ回す',annotations:[{id:'a3',phrase:'傷までサンプリング',context:'過去の音楽や経験を、欠点も含めて新しい作品の素材にすること。',literal:'サンプリングは既存音源の一部を切り取り再構成する手法です。',background:'架空のデモ注釈です。元ネタを書くときは原曲名と出典リンクを必須にします。',saves:203,ratings:77}]}
+ {id:'demo1',artist:'架空MC A',song:'Midnight Circuit',tag:'スラング',quote:'夜の街で稼ぐ <button class="phrase" onclick="toggleAnnotation(\'a1\')">紙を束ねる</button>、夢はまだ途中',lines:['夜の街で稼ぐ紙を束ねる、夢はまだ途中','終電を逃して歩く線路沿い、影だけが先に行く','ポケットの中の小銭が鳴るたび、明日を数える','朝焼けがビルの隙間を割って、答えはまだ途中'],annotations:[{id:'a1',lineIndex:0,phrase:'紙を束ねる',context:'ここではお金を稼いで貯めること。成功へ向かう途中の現在地を表しています。',literal:'「紙」は紙幣の比喩。「束ねる」は一枚ずつ集める地道さも含みます。',background:'架空のデモ注釈です。実際の投稿では、インタビューや公式資料などの出典を添えます。',saves:128,ratings:42}]},
+ {id:'demo2',artist:'架空MC B',song:'Concrete Poetry',tag:'言葉遊び',quote:'<button class="phrase" onclick="toggleAnnotation(\'a2\')">韻で殴る</button> だけじゃ終わらない、街の記憶を刻む',lines:['韻で殴るだけじゃ終わらない、街の記憶を刻む','角の自販機、点滅する蛍光灯が拍を取る','誰かの落書きが壁で笑う、消えないサイン','声が枯れるまで叫んだら、静寂が頷いた'],annotations:[{id:'a2',lineIndex:0,phrase:'韻で殴る',context:'ライムの巧さで相手や聴き手を圧倒すること。暴力そのものではありません。',literal:'言葉を武器に見立てる比喩で、後半の「刻む」と響き合います。',background:'架空のデモ注釈です。ビーフ相手を特定する場合は、推測と事実を分けて書く設計にします。',saves:86,ratings:31}]},
+ {id:'demo3',artist:'架空MC C',song:'Sampled Heart',tag:'元ネタ',quote:'古いレコードの <button class="phrase" onclick="toggleAnnotation(\'a3\')">傷までサンプリング</button> して未来へ回す',lines:['古いレコードの傷までサンプリングして未来へ回す','針が跳ねる音もリズム、ノイズは宝物','祖父のラジオから漏れるメロディーを借りる','新しいビートの上で、昔と今が握手する'],annotations:[{id:'a3',lineIndex:0,phrase:'傷までサンプリング',context:'過去の音楽や経験を、欠点も含めて新しい作品の素材にすること。',literal:'サンプリングは既存音源の一部を切り取り再構成する手法です。',background:'架空のデモ注釈です。元ネタを書くときは原曲名と出典リンクを必須にします。',saves:203,ratings:77}]}
 ];
 let state=JSON.parse(localStorage.getItem('bars-private-prototype')||'{}');
-state={editorApproved:false,saved:{},rated:{},reported:{},annotations:[],draft:null,...state};
+state={editorApproved:false,saved:{},rated:{},reported:{},annotations:[],draft:null,profile:{name:'',specialty:''},...state};
+if(!state.profile)state.profile={name:'',specialty:''};
 let activeFilter='すべて';
+let currentSongId=null;
+let selectedLineIndex=null;
 function persist(){localStorage.setItem('bars-private-prototype',JSON.stringify(state));updateStats()}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function showView(name){
@@ -185,26 +217,112 @@ function applyEditor(){
  state.editorApproved=true;persist();renderEditor();toast('編集権を取得しました');
 }
 function reviewCautions(){
- state.editorApproved=false;persist();renderEditor();window.scrollTo({top:0,behavior:'smooth'});
+ state.editorApproved=false;currentSongId=null;selectedLineIndex=null;persist();renderEditor();window.scrollTo({top:0,behavior:'smooth'});
 }
-function formData(){return{artist:val('f-artist'),song:val('f-song'),quote:val('f-quote'),phrase:val('f-phrase'),context:val('f-context'),literal:val('f-literal'),background:val('f-background'),source:val('f-source')}}
+function saveProfile(){
+ state.profile={name:val('p-name'),specialty:val('p-specialty')};persist();toast('プロフィールを保存しました');
+}
+function catalogSongs(){
+ const extra=[];
+ state.annotations.filter(a=>a.status==='published'&&!demoSongs.some(d=>d.id===a.songId)).forEach(a=>{
+  const key='user-'+a.artist+'-'+a.song;
+  if(!extra.some(s=>s.id===key))extra.push({id:key,artist:a.artist,song:a.song,tag:'あなたの投稿',lines:[a.quote],annotations:[]});
+ });
+ return [...demoSongs,...extra];
+}
+function songAnnotations(song){
+ const mine=state.annotations.filter(a=>a.status==='published'&&a.songId===song.id)
+  .map((a,i)=>({id:'song-mine-'+a.createdAt+'-'+i,lineIndex:a.lineIndex||0,phrase:a.phrase,context:a.context,literal:a.literal,background:a.background,source:a.source,mine:true}));
+ return [...(song.annotations||[]),...mine];
+}
+function renderCandidates(){
+ const q=(document.getElementById('song-search')?.value||'').trim().toLowerCase();
+ const songs=catalogSongs().filter(s=>!q||(s.song+' '+s.artist+' '+s.tag).toLowerCase().includes(q));
+ document.getElementById('candidates').innerHTML=songs.length?songs.map(s=>`
+  <div class="candidate"><div><h3>${esc(s.song)}</h3><div class="small">${esc(s.artist)} ・ ${esc(s.tag)} ・ 注釈${songAnnotations(s).length}件</div></div>
+  <button class="btn primary" onclick="openSong('${s.id}')">この曲を編集</button></div>`).join('')
+  :'<div class="card muted">見つかりませんでした。検索語を変えてみてください。</div>';
+}
+function openSong(id){
+ currentSongId=id;selectedLineIndex=null;
+ const d=state.draft;
+ if(d&&d.songId===id){selectedLineIndex=d.lineIndex;fillForm(d)}else{fillForm({phrase:'',context:'',literal:'',background:'',source:''})}
+ renderEditor();window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeSong(){
+ currentSongId=null;selectedLineIndex=null;renderEditor();window.scrollTo({top:0,behavior:'smooth'});
+}
+function currentSong(){return catalogSongs().find(s=>s.id===currentSongId)||null}
+function selectLine(i,phrase){
+ selectedLineIndex=i;
+ if(phrase)document.getElementById('f-phrase').value=phrase;
+ renderSongPage();
+}
+function renderSongPage(){
+ const song=currentSong();if(!song)return;
+ document.getElementById('song-page-head').innerHTML=`
+  <div class="card"><div class="songhead"><div><h2 style="margin:0">${esc(song.song)}</h2><div class="artist">${esc(song.artist)} ・ ${esc(song.tag)}</div></div><span class="demo">架空デモ</span></div>
+  <p class="small" style="margin-top:10px">歌詞＋解説ページ（架空デモの行のみ。実在の歌詞は掲載していません）</p></div>`;
+ const anns=songAnnotations(song);
+ document.getElementById('song-lines').innerHTML=song.lines.map((line,i)=>{
+  let html=esc(line);
+  const lineAnns=anns.filter(a=>(a.lineIndex||0)===i);
+  lineAnns.forEach(a=>{
+   if(a.phrase&&html.includes(esc(a.phrase)))
+    html=html.replace(esc(a.phrase),`<button class="phrase" onclick="event.stopPropagation();selectLine(${i},'${esc(a.phrase).replace(/'/g,"\\'")}');toggleAnnotation('song-${a.id}')">${esc(a.phrase)}</button>`);
+  });
+  return `<div class="songline ${selectedLineIndex===i?'selected':''}" onclick="selectLine(${i})">
+    <span class="lineno">LINE ${i+1}${selectedLineIndex===i?' ・ 選択中':''}</span>${html}
+    ${lineAnns.map(a=>`
+    <div class="annotation" id="ann-song-${a.id}" onclick="event.stopPropagation()">
+      <div class="layer"><b>文脈</b><p>${esc(a.context)}</p></div>
+      <div class="layer"><b>本来の意味</b><p>${esc(a.literal)}</p></div>
+      <div class="layer"><b>背景</b><p>${esc(a.background)}</p></div>
+      ${a.source?`<div class="layer"><b>出典</b><p><a href="${esc(a.source)}" target="_blank" rel="noopener" style="color:var(--blue)">${esc(a.source)}</a></p></div>`:''}
+      ${a.mine?'<p class="small">あなたの注釈</p>':''}
+    </div>`).join('')}
+  </div>`;
+ }).join('');
+ const box=document.getElementById('selected-box');
+ box.textContent=selectedLineIndex===null
+  ?'まだ部分が選ばれていません。上の歌詞から、編集したい行をタップしてください。'
+  :`選択中：LINE ${selectedLineIndex+1}「${song.lines[selectedLineIndex]}」`;
+}
+function formData(){
+ const song=currentSong();
+ return{songId:currentSongId,lineIndex:selectedLineIndex,artist:song?song.artist:'',song:song?song.song:'',
+  quote:(song&&selectedLineIndex!==null)?song.lines[selectedLineIndex]:'',
+  phrase:val('f-phrase'),context:val('f-context'),literal:val('f-literal'),background:val('f-background'),source:val('f-source')};
+}
 function val(id){return document.getElementById(id).value.trim()}
-function fillForm(a){if(!a)return;['artist','song','quote','phrase','context','literal','background','source'].forEach(k=>document.getElementById('f-'+k).value=a[k]||'');updateQuoteCount()}
-function saveDraft(){state.draft=formData();persist();toast('下書きをこの端末に保存しました')}
+function fillForm(a){if(!a)return;['phrase','context','literal','background','source'].forEach(k=>document.getElementById('f-'+k).value=a[k]||'')}
+function saveDraft(){
+ const a=formData();
+ if(!a.songId||a.lineIndex===null)return toast('先に編集したい行を選んでください');
+ state.draft=a;persist();toast('下書きをこの端末に保存しました');
+}
 function publishAnnotation(){
  const a=formData();
- if(!a.artist||!a.song||!a.quote||!a.phrase||!a.context||!a.source)return toast('必須項目と出典URLを入れてください');
- if(!a.quote.includes(a.phrase))return toast('フレーズは引用の中に含めてください');
+ if(!a.songId||a.lineIndex===null)return toast('先に編集したい行を選んでください');
+ if(!a.phrase||!a.context||!a.source)return toast('フレーズ・文脈上の意味・出典URLを入れてください');
+ if(!a.quote.includes(a.phrase))return toast('フレーズは選択した行の中に含めてください');
  if(!/^https?:\/\//.test(a.source))return toast('出典はURLで入れてください');
- state.annotations.unshift({...a,status:'published',saves:0,ratings:0,createdAt:Date.now()});state.draft=null;persist();renderEditor();renderSongs();toast('公開をシミュレートしました。見る側にも出ています');
+ state.annotations.unshift({...a,status:'published',saves:0,ratings:0,createdAt:Date.now()});
+ state.draft=null;persist();fillForm({phrase:'',context:'',literal:'',background:'',source:''});
+ renderEditor();renderSongs();toast('公開をシミュレートしました。この曲ページと見る側にも出ています');
 }
 function deleteAnnotation(i){state.annotations.splice(i,1);persist();renderEditor();renderSongs();toast('削除しました')}
 function renderEditor(){
  document.getElementById('apply-box').style.display=state.editorApproved?'none':'block';
- document.getElementById('editor-box').style.display=state.editorApproved?'block':'none';
  document.getElementById('editor-stats').style.display=state.editorApproved?'grid':'none';
- document.getElementById('editor-after').style.display=state.editorApproved?'block':'none';
- if(state.draft)fillForm(state.draft);
+ document.getElementById('editor-home').style.display=(state.editorApproved&&!currentSongId)?'block':'none';
+ document.getElementById('song-page').style.display=(state.editorApproved&&currentSongId)?'block':'none';
+ if(state.editorApproved){
+  if(document.activeElement?.id!=='p-name')document.getElementById('p-name').value=state.profile.name||'';
+  if(document.activeElement?.id!=='p-specialty')document.getElementById('p-specialty').value=state.profile.specialty||'';
+  renderCandidates();
+  if(currentSongId)renderSongPage();
+ }
  document.getElementById('my-annotations').innerHTML=state.annotations.length?state.annotations.map((a,i)=>`
   <div class="card listitem"><div><h3>${esc(a.song)}</h3><div class="small">${esc(a.artist)} ・ 「${esc(a.phrase)}」 ・ 公開済み</div><p class="small">${esc(a.context)}</p></div><button class="btn danger" onclick="deleteAnnotation(${i})">削除</button></div>`).join(''):'<div class="card muted">まだ注釈はありません。</div>';
  updateStats();simulate();
@@ -220,8 +338,6 @@ function simulate(){
  const saves=+document.getElementById('sim-saves').value,ratings=+document.getElementById('sim-ratings').value;
  document.getElementById('sim-result').textContent=`保存${saves}回・高評価${ratings}回なら ${(100+saves*5+ratings*10).toLocaleString()}pt`;
 }
-function updateQuoteCount(){document.getElementById('quote-count').textContent=document.getElementById('f-quote').value.length}
-document.getElementById('f-quote').addEventListener('input',updateQuoteCount);
 renderSongs();renderEditor();
 </script>
 </body>
