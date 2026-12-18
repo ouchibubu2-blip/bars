@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>BARS. 非公開試作</title>
+<style>
+:root{--bg:#0d0d0f;--panel:#17171b;--panel2:#202027;--line:#2c2c35;--text:#f5f2ea;--muted:#aaa6ad;--yellow:#f5c518;--red:#ff4d4d;--green:#48d597;--blue:#62b6ff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:rgba(13,13,15,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px 10px}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:auto}
+.logo{font-size:30px;font-weight:900;letter-spacing:-.04em}.logo span{color:var(--yellow)}
+.private{font-size:12px;font-weight:800;color:#111;background:var(--yellow);border-radius:999px;padding:5px 9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;max-width:760px;margin:12px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:10px;border-radius:10px;font-weight:800}
+.tabs button.active{background:var(--text);color:#111}
+main{max-width:760px;margin:auto;padding:18px 16px 90px}
+.view{display:none}.view.active{display:block;animation:fade .18s ease}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1}}
+.hero{padding:8px 2px 18px}.eyebrow{color:var(--yellow);font-weight:900;font-size:13px;letter-spacing:.08em}
+h1{font-size:34px;line-height:1.15;margin:8px 0}h2{font-size:22px;margin:24px 0 12px}h3{margin:0 0 6px}
+.lead,.muted{color:var(--muted);line-height:1.7}.small{font-size:13px;color:var(--muted);line-height:1.6}
+.search{display:flex;gap:8px;margin:16px 0}.search input{flex:1}
+input,textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--yellow)}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:11px 14px;font-weight:800}
+.btn.primary{background:var(--yellow);color:#111;border-color:var(--yellow)}.btn.danger{color:#ffb3b3}.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:4px}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 12px;font-weight:700}.chip.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.songhead{display:flex;justify-content:space-between;gap:12px;align-items:start}.artist{color:var(--muted);font-size:14px}.demo{font-size:11px;color:var(--yellow);border:1px solid #665713;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.quote{font-size:21px;line-height:1.65;font-weight:800;margin:16px 0}.phrase{color:#111;background:var(--yellow);border:0;border-radius:6px;padding:1px 5px;font-weight:900}
+.annotation{display:none;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.annotation.open{display:block}
+.layer{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}.layer:last-child{border:0}
+.layer b{color:var(--yellow);font-size:13px}.layer p{margin:0;line-height:1.7;color:#e8e4dc}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.actions button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:8px 11px;font-weight:700}.actions button.on{color:#111;background:var(--green);border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{font-size:25px;display:block}.stat span{color:var(--muted);font-size:12px}
+label{display:block;font-weight:800;margin:16px 0 7px}.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.notice{border:1px solid #665713;background:#211d0d;border-radius:14px;padding:13px;line-height:1.65;color:#f3df9a}
+.success{border-color:#1f6b4a;background:#0e241b;color:#a9edcb}
+.listitem{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.cautions{margin:12px 0 4px;padding-left:20px;line-height:1.75;color:#e8e4dc}.cautions li{margin:6px 0}.cautions b{color:var(--yellow)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:#111;font-weight:900;padding:12px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{max-width:760px;margin:auto;padding:0 16px 36px;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:560px){h1{font-size:29px}.grid{grid-template-columns:1fr 1fr 1fr}.stat{padding:11px}.stat strong{font-size:20px}.layer{grid-template-columns:64px 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="logo">BARS<span>.</span></div><div class="private">非公開試作</div></div>
+  <nav class="tabs" aria-label="画面切り替え">
+    <button id="tab-viewer" class="active" onclick="showView('viewer')">見る側</button>
+    <button id="tab-editor" onclick="showView('editor')">編集する側</button>
+  </nav>
+</header>
+
+<main>
+<section id="view-viewer" class="view active">
+  <div class="hero">
+    <div class="eyebrow">JAPANESE RAP ANNOTATION</div>
+    <h1>短い引用をタップして、<br>意味と背景まで解く。</h1>
+    <p class="lead">黄色いフレーズを押すと、その真下に注釈が開きます。左右スワイプでも「見る側」と「編集する側」を切り替えられます。</p>
+  </div>
+  <div class="search"><input id="search" placeholder="曲名・アーティスト・フレーズで検索" oninput="renderSongs()"></div>
+  <div class="chips" id="filters"></div>
+  <div id="songs"></div>
+</section>
+
+<section id="view-editor" class="view">
+  <div class="hero">
+    <div class="eyebrow">CONTRIBUTOR STUDIO</div>
+    <h1>知識を持ち寄る側の画面</h1>
+    <p class="lead">編集権は、概要と注意事項を確認すればすぐ取得できます。取得したあとに、注釈の各項目を書く手順です。入力内容はこの端末のブラウザ内にだけ保存されます。</p>
+  </div>
+
+  <div class="grid" id="editor-stats" style="display:none">
+    <div class="stat"><strong id="points">0</strong><span>報酬ポイント</span></div>
+    <div class="stat"><strong id="published-count">0</strong><span>公開した注釈</span></div>
+    <div class="stat"><strong id="saved-count">0</strong><span>保存された回数</span></div>
+  </div>
+
+  <div id="apply-box" class="card">
+    <h3>編集権について</h3>
+    <p class="small">編集権を取得すると、曲の短い引用にスラング・言葉遊び・元ネタ・背景知識の注釈を付けられます。注釈が読まれ、保存・高評価されるほど、報酬ポイントの対象になります。</p>
+    <p class="small" style="margin-top:14px"><strong style="color:var(--text)">注意事項</strong></p>
+    <ul class="cautions">
+      <li><b>引用は短く。</b>注釈に必要な範囲だけを引用し、歌詞全文を再構成できる量は投稿しないでください。</li>
+      <li><b>出典は必須です。</b>元ネタや背景を書くときは、確認できる出典URLを添えてください。</li>
+      <li><b>事実と推測を分けてください。</b>ビーフやディスの相手など、断定できないことは推測として書いてください。</li>
+      <li><b>他人の解説をコピペしないでください。</b>注釈は自分の言葉で書いてください。</li>
+      <li>内容に問題がある場合、運営の確認で非公開・削除や、ポイント対象外になることがあります。</li>
+    </ul>
+    <div class="actions"><button class="btn primary" onclick="applyEditor()">注意事項を確認して編集権を取得する</button></div>
+  </div>
+
+  <div id="editor-box" class="card" style="display:none">
+    <div class="notice success">編集権が有効です。引用は短く、出典は必須です。 <button class="btn" style="padding:6px 10px;margin-left:6px" onclick="reviewCautions()">注意事項を見直す</button></div>
+    <h2>注釈を作る</h2>
+    <label for="f-artist">アーティスト</label><input id="f-artist" placeholder="アーティスト名">
+    <label for="f-song">曲名</label><input id="f-song" placeholder="曲名">
+    <label for="f-quote">短い引用</label><textarea id="f-quote" rows="2" maxlength="80" placeholder="引用は最大80文字まで"></textarea>
+    <div class="hint"><span id="quote-count">0</span>/80文字。全文を再構成できる量の引用は投稿できません。</div>
+    <label for="f-phrase">注釈するフレーズ</label><input id="f-phrase" placeholder="引用の中で解説する言葉">
+    <label for="f-context">1. 文脈上の意味</label><textarea id="f-context" rows="3" placeholder="この曲・この行ではどういう意味か"></textarea>
+    <label for="f-literal">2. 本来の意味・言葉遊び</label><textarea id="f-literal" rows="3" placeholder="語源、ダブルミーニング、韻の仕掛けなど"></textarea>
+    <label for="f-background">3. 背景・元ネタ</label><textarea id="f-background" rows="3" placeholder="誰への言及か、元ネタ、時代背景など"></textarea>
+    <label for="f-source">出典URL</label><input id="f-source" placeholder="https://...">
+    <div class="actions">
+      <button class="btn" onclick="saveDraft()">下書き保存</button>
+      <button class="btn primary" onclick="publishAnnotation()">審査へ出して公開を試す</button>
+    </div>
+  </div>
+
+  <div id="editor-after" style="display:none">
+  <h2>あなたの注釈</h2>
+  <div id="my-annotations"></div>
+
+  <h2>ポイントの増え方</h2>
+  <div class="card">
+    <p class="small">注釈が公開されると100pt、保存されるごとに5pt、高評価ごとに10ptを想定しています。換金条件や不正対策は、一般公開前に別途決めます。</p>
+    <label for="sim-saves">保存回数</label><input id="sim-saves" type="range" min="0" max="1000" value="120" oninput="simulate()">
+    <label for="sim-ratings">高評価回数</label><input id="sim-ratings" type="range" min="0" max="500" value="40" oninput="simulate()">
+    <p><strong id="sim-result"></strong></p>
+  </div>
+  </div>
+</section>
+</main>
+<footer>初期表示の曲・引用・注釈は架空のデモサンプルです。実在の歌詞は掲載していません。このURLはCloudflare Accessで許可された人だけが開けます。</footer>
+<div id="toast" class="toast"></div>
+
+<script>
+const demoSongs=[
+ {id:'demo1',artist:'架空MC A',song:'Midnight Circuit',tag:'スラング',quote:'夜の街で稼ぐ <button class="phrase" onclick="toggleAnnotation(\'a1\')">紙を束ねる</button>、夢はまだ途中',annotations:[{id:'a1',phrase:'紙を束ねる',context:'ここではお金を稼いで貯めること。成功へ向かう途中の現在地を表しています。',literal:'「紙」は紙幣の比喩。「束ねる」は一枚ずつ集める地道さも含みます。',background:'架空のデモ注釈です。実際の投稿では、インタビューや公式資料などの出典を添えます。',saves:128,ratings:42}]},
+ {id:'demo2',artist:'架空MC B',song:'Concrete Poetry',tag:'言葉遊び',quote:'<button class="phrase" onclick="toggleAnnotation(\'a2\')">韻で殴る</button> だけじゃ終わらない、街の記憶を刻む',annotations:[{id:'a2',phrase:'韻で殴る',context:'ライムの巧さで相手や聴き手を圧倒すること。暴力そのものではありません。',literal:'言葉を武器に見立てる比喩で、後半の「刻む」と響き合います。',background:'架空のデモ注釈です。ビーフ相手を特定する場合は、推測と事実を分けて書く設計にします。',saves:86,ratings:31}]},
+ {id:'demo3',artist:'架空MC C',song:'Sampled Heart',tag:'元ネタ',quote:'古いレコードの <button class="phrase" onclick="toggleAnnotation(\'a3\')">傷までサンプリング</button> して未来へ回す',annotations:[{id:'a3',phrase:'傷までサンプリング',context:'過去の音楽や経験を、欠点も含めて新しい作品の素材にすること。',literal:'サンプリングは既存音源の一部を切り取り再構成する手法です。',background:'架空のデモ注釈です。元ネタを書くときは原曲名と出典リンクを必須にします。',saves:203,ratings:77}]}
+];
+let state=JSON.parse(localStorage.getItem('bars-private-prototype')||'{}');
+state={editorApproved:false,saved:{},rated:{},reported:{},annotations:[],draft:null,...state};
+let activeFilter='すべて';
+function persist(){localStorage.setItem('bars-private-prototype',JSON.stringify(state));updateStats()}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function showView(name){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ document.getElementById('view-'+name).classList.add('active');
+ document.getElementById('tab-viewer').classList.toggle('active',name==='viewer');
+ document.getElementById('tab-editor').classList.toggle('active',name==='editor');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+let touchX=null;
+document.addEventListener('touchstart',e=>touchX=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>80)showView(dx<0?'editor':'viewer');touchX=null},{passive:true});
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function allSongs(){
+ const mine=state.annotations.filter(a=>a.status==='published').map((a,i)=>({id:'mine'+i,artist:a.artist,song:a.song,tag:'あなたの投稿',quote:esc(a.quote).replace(esc(a.phrase),`<button class="phrase" onclick="toggleAnnotation('mine-a${i}')">${esc(a.phrase)}</button>`),annotations:[{id:'mine-a'+i,phrase:a.phrase,context:a.context,literal:a.literal,background:a.background,saves:a.saves||0,ratings:a.ratings||0}]}));
+ return [...mine,...demoSongs];
+}
+function renderFilters(){
+ const tags=['すべて',...new Set(allSongs().map(s=>s.tag))];
+ document.getElementById('filters').innerHTML=tags.map(t=>`<button class="chip ${t===activeFilter?'active':''}" onclick="activeFilter='${t}';renderSongs()">${t}</button>`).join('');
+}
+function renderSongs(){
+ renderFilters();
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const songs=allSongs().filter(s=>(activeFilter==='すべて'||s.tag===activeFilter)&&(!q||JSON.stringify(s).toLowerCase().includes(q)));
+ document.getElementById('songs').innerHTML=songs.length?songs.map(s=>`
+  <article class="card">
+   <div class="songhead"><div><h3>${esc(s.song)}</h3><div class="artist">${esc(s.artist)} ・ ${esc(s.tag)}</div></div><span class="demo">${s.tag==='あなたの投稿'?'あなたの投稿':'架空デモ'}</span></div>
+   <div class="quote">${s.quote}</div>
+   ${s.annotations.map(a=>`
+   <div class="annotation" id="ann-${a.id}">
+     <div class="layer"><b>文脈</b><p>${esc(a.context)}</p></div>
+     <div class="layer"><b>本来の意味</b><p>${esc(a.literal)}</p></div>
+     <div class="layer"><b>背景</b><p>${esc(a.background)}</p></div>
+     <div class="actions">
+       <button class="${state.saved[a.id]?'on':''}" onclick="toggleAction('saved','${a.id}')">保存 ${a.saves+(state.saved[a.id]?1:0)}</button>
+       <button class="${state.rated[a.id]?'on':''}" onclick="toggleAction('rated','${a.id}')">高評価 ${a.ratings+(state.rated[a.id]?1:0)}</button>
+       <button onclick="toggleAction('reported','${a.id}')">${state.reported[a.id]?'報告済み':'要確認を報告'}</button>
+     </div>
+   </div>`).join('')}
+  </article>`).join(''):'<div class="card muted">見つかりませんでした。検索語を変えてみてください。</div>';
+}
+function toggleAnnotation(id){document.getElementById('ann-'+id)?.classList.toggle('open')}
+function toggleAction(kind,id){state[kind][id]=!state[kind][id];persist();renderSongs();toast(state[kind][id]?'記録しました':'取り消しました')}
+function applyEditor(){
+ state.editorApproved=true;persist();renderEditor();toast('編集権を取得しました');
+}
+function reviewCautions(){
+ state.editorApproved=false;persist();renderEditor();window.scrollTo({top:0,behavior:'smooth'});
+}
+function formData(){return{artist:val('f-artist'),song:val('f-song'),quote:val('f-quote'),phrase:val('f-phrase'),context:val('f-context'),literal:val('f-literal'),background:val('f-background'),source:val('f-source')}}
+function val(id){return document.getElementById(id).value.trim()}
+function fillForm(a){if(!a)return;['artist','song','quote','phrase','context','literal','background','source'].forEach(k=>document.getElementById('f-'+k).value=a[k]||'');updateQuoteCount()}
+function saveDraft(){state.draft=formData();persist();toast('下書きをこの端末に保存しました')}
+function publishAnnotation(){
+ const a=formData();
+ if(!a.artist||!a.song||!a.quote||!a.phrase||!a.context||!a.source)return toast('必須項目と出典URLを入れてください');
+ if(!a.quote.includes(a.phrase))return toast('フレーズは引用の中に含めてください');
+ if(!/^https?:\/\//.test(a.source))return toast('出典はURLで入れてください');
+ state.annotations.unshift({...a,status:'published',saves:0,ratings:0,createdAt:Date.now()});state.draft=null;persist();renderEditor();renderSongs();toast('公開をシミュレートしました。見る側にも出ています');
+}
+function deleteAnnotation(i){state.annotations.splice(i,1);persist();renderEditor();renderSongs();toast('削除しました')}
+function renderEditor(){
+ document.getElementById('apply-box').style.display=state.editorApproved?'none':'block';
+ document.getElementById('editor-box').style.display=state.editorApproved?'block':'none';
+ document.getElementById('editor-stats').style.display=state.editorApproved?'grid':'none';
+ document.getElementById('editor-after').style.display=state.editorApproved?'block':'none';
+ if(state.draft)fillForm(state.draft);
+ document.getElementById('my-annotations').innerHTML=state.annotations.length?state.annotations.map((a,i)=>`
+  <div class="card listitem"><div><h3>${esc(a.song)}</h3><div class="small">${esc(a.artist)} ・ 「${esc(a.phrase)}」 ・ 公開済み</div><p class="small">${esc(a.context)}</p></div><button class="btn danger" onclick="deleteAnnotation(${i})">削除</button></div>`).join(''):'<div class="card muted">まだ注釈はありません。</div>';
+ updateStats();simulate();
+}
+function updateStats(){
+ const published=state.annotations.filter(a=>a.status==='published').length;
+ const saves=Object.values(state.saved).filter(Boolean).length;
+ document.getElementById('published-count').textContent=published;
+ document.getElementById('saved-count').textContent=saves;
+ document.getElementById('points').textContent=published*100+saves*5+Object.values(state.rated).filter(Boolean).length*10;
+}
+function simulate(){
+ const saves=+document.getElementById('sim-saves').value,ratings=+document.getElementById('sim-ratings').value;
+ document.getElementById('sim-result').textContent=`保存${saves}回・高評価${ratings}回なら ${(100+saves*5+ratings*10).toLocaleString()}pt`;
+}
+function updateQuoteCount(){document.getElementById('quote-count').textContent=document.getElementById('f-quote').value.length}
+document.getElementById('f-quote').addEventListener('input',updateQuoteCount);
+renderSongs();renderEditor();
+</script>
+</body>
+</html>
